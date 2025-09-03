@@ -1,28 +1,3 @@
-GET https://localhost:5001/users
-
-###
-
-POST https://localhost:5001/users/
-Content-Type: application/json
-
-{
-    "Name": "John Doe2",
-    "Email": "john.doe@example.com",
-    "Password": "SecurePassword123"
-}
-
-###
-
-PUT https://localhost:5001/users/1
-Content-Type: application/json
-
-{
-    "Id": 1,
-    "Name": "John Doe Updated",
-    "Email": "wrong@email.com",
-    "Password": "NewSecurePassword456"
-}
-
 ### Obtain JWT token
 POST https://localhost:5001/auth/token
 Content-Type: application/json
