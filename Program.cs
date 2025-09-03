@@ -31,6 +31,9 @@ builder.Services.Configure<RequestResponseLoggingOptions>(options =>
 builder.Services.AddSingleton<IUserService, UserService>();
 builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
 
+// Configure token auth options (can be overridden in appsettings)
+builder.Services.Configure<TokenAuthOptions>(builder.Configuration.GetSection("TokenAuth"));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -46,6 +49,9 @@ app.UseHttpsRedirection();
 
 // Request/Response logging middleware - after exception handler, before endpoints
 app.UseRequestResponseLogging();
+
+// Token authentication middleware - validates bearer tokens
+app.UseTokenAuthentication();
 
 // Ensure authorization middleware is in the pipeline
 app.UseAuthorization();

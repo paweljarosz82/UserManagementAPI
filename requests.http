@@ -22,3 +22,37 @@ Content-Type: application/json
     "Email": "wrong@email.com",
     "Password": "NewSecurePassword456"
 }
+
+### Variables
+@token = REPLACE_WITH_JWT
+
+### Protected GET users (requires valid Bearer token)
+GET https://localhost:5001/users
+Authorization: Bearer {{token}}
+
+###
+
+### Protected POST create user (requires valid Bearer token)
+POST https://localhost:5001/users/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "Name": "John Doe2",
+    "Email": "john.doe@example.com",
+    "Password": "SecurePassword123"
+}
+
+###
+
+### Protected PUT update user (requires valid Bearer token)
+PUT https://localhost:5001/users/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "Id": 1,
+    "Name": "John Doe Updated",
+    "Email": "wrong@email.com",
+    "Password": "NewSecurePassword456"
+}
