@@ -14,11 +14,20 @@ using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Repositories;
 using UserManagementAPI.Services;
+using UserManagementAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+
+// Configure request/response logging options (can be overridden via appsettings)
+builder.Services.Configure<RequestResponseLoggingOptions>(options =>
+{
+    options.LogRequestBody = builder.Environment.IsDevelopment();
+    options.LogResponseBody = builder.Environment.IsDevelopment();
+    options.MaxBodyLengthToLog = 4096; // 4KB
+});
 builder.Services.AddSingleton<IUserService, UserService>();
 builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
 
@@ -79,6 +88,9 @@ app.UseExceptionHandler(errorApp =>
 });
 
 app.UseHttpsRedirection();
+
+// Request/Response logging middleware - after exception handler, before endpoints
+app.UseRequestResponseLogging();
 
 // Ensure authorization middleware is in the pipeline
 app.UseAuthorization();
