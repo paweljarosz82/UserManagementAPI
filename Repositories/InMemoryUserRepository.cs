@@ -8,7 +8,7 @@ namespace UserManagementAPI.Repositories
 {
     public class InMemoryUserRepository : IUserRepository
     {
-        private readonly List<User> _users = new();
+        private readonly Dictionary<int, User> _usersById = new();
         private int _nextId = 1;
         private readonly object _lock = new();
 
@@ -19,7 +19,7 @@ namespace UserManagementAPI.Repositories
                 user.Id = _nextId++;
                 user.CreatedAt = DateTime.UtcNow;
                 user.UpdatedAt = user.CreatedAt;
-                _users.Add(user);
+                _usersById[user.Id] = user;
             }
 
             return Task.FromResult(user);
@@ -29,14 +29,14 @@ namespace UserManagementAPI.Repositories
         {
             lock (_lock)
             {
-                var index = _users.FindIndex(u => u.Id == user.Id);
-                if (index == -1)
+                if (!_usersById.TryGetValue(user.Id, out var existing))
                 {
                     throw new InvalidOperationException($"User with id {user.Id} not found.");
                 }
 
+                user.CreatedAt = existing.CreatedAt;
                 user.UpdatedAt = DateTime.UtcNow;
-                _users[index] = user;
+                _usersById[user.Id] = user;
             }
 
             return Task.FromResult(user);
@@ -47,30 +47,27 @@ namespace UserManagementAPI.Repositories
             User? user;
             lock (_lock)
             {
-                user = _users.FirstOrDefault(u => u.Id == id);
+                _usersById.TryGetValue(id, out user);
             }
             return Task.FromResult(user);
         }
 
         public Task<IEnumerable<User>> GetAllAsync()
         {
-            IEnumerable<User> snapshot;
+            List<User> snapshot;
             lock (_lock)
             {
-                snapshot = _users.Select(u => u).ToList();
+                // create a shallow copy to avoid exposing internal state
+                snapshot = new List<User>(_usersById.Values);
             }
-            return Task.FromResult(snapshot);
+            return Task.FromResult<IEnumerable<User>>(snapshot);
         }
 
         public Task DeleteAsync(int id)
         {
             lock (_lock)
             {
-                var user = _users.FirstOrDefault(u => u.Id == id);
-                if (user != null)
-                {
-                    _users.Remove(user);
-                }
+                _usersById.Remove(id);
             }
             return Task.CompletedTask;
         }
