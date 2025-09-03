@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  usermanagementapi:
+    image: usermanagementapi:latest
+    build:
+      context: ./src/UserManagementAPI
+      dockerfile: ../Dockerfile
+    ports:
+      - "5000:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - usermanagement_network
+
+networks:
+  usermanagement_network:
+    driver: bridge

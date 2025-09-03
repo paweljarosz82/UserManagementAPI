@@ -1,0 +1,24 @@
+GET http://localhost:5000/users
+
+###
+
+POST http://localhost:5000/users
+Content-Type: application/json
+
+{
+    "Name": "John Doe2",
+    "Email": "john.doe@example.com",
+    "Password": "SecurePassword123"
+}
+
+###
+
+PUT http://localhost:5000/users/1
+Content-Type: application/json
+
+{
+    "Id": 1,
+    "Name": "John Doe Updated",
+    "Email": "wrong@email.com",
+    "Password": "NewSecurePassword456"
+}
