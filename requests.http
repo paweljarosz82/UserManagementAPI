@@ -23,8 +23,18 @@ Content-Type: application/json
     "Password": "NewSecurePassword456"
 }
 
+### Obtain JWT token
+POST https://localhost:5001/auth/token
+Content-Type: application/json
+
+{
+  "username": "demo-user"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
 ### Variables
-@token = REPLACE_WITH_JWT
+@token = {{token}}
 
 ### Protected GET users (requires valid Bearer token)
 GET https://localhost:5001/users

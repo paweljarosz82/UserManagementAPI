@@ -5,11 +5,16 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Repositories;
@@ -57,6 +62,36 @@ app.UseRequestResponseLogging();
 app.UseAuthorization();
 
 // Map minimal API endpoints
+
+// Public endpoint to obtain a JWT token for testing/demo
+app.MapPost("/auth/token", (IOptions<TokenAuthOptions> options, [FromBody] Dictionary<string, string>? body) =>
+{
+    // Minimal validation; in real apps validate credentials from a user store
+    var username = (body != null && body.TryGetValue("username", out var u) && !string.IsNullOrWhiteSpace(u)) ? u.Trim() : "demo-user";
+
+    var opts = options.Value;
+    var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(opts.SigningKey));
+    var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.Name, username),
+        new Claim(ClaimTypes.NameIdentifier, "1")
+    };
+
+    var jwtToken = new JwtSecurityToken(
+        issuer: opts.Issuer,
+        audience: opts.Audience,
+        claims: claims,
+        notBefore: DateTime.UtcNow,
+        expires: DateTime.UtcNow.AddHours(1),
+        signingCredentials: creds
+    );
+
+    var tokenString = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+    return Results.Ok(new { token = tokenString, expires = jwtToken.ValidTo });
+});
+
 app.MapGet("/users", async (IUserService userService) =>
 {
     try

@@ -57,9 +57,10 @@ public class TokenAuthenticationMiddleware
             return;
         }
 
-        // Allow unauthenticated access to a basic health endpoint if needed
+        // Allow unauthenticated access to a basic health endpoint and token issuance endpoint
         var path = context.Request.Path.Value ?? string.Empty;
-        if (path.Equals("/health", StringComparison.OrdinalIgnoreCase))
+        if (path.Equals("/health", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/auth/token", StringComparison.OrdinalIgnoreCase))
         {
             await _next(context);
             return;
