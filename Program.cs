@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Repositories;
@@ -39,25 +42,38 @@ app.MapGet("/users/{id:int}", async (IUserService userService, int id) =>
     return user is null ? Results.NotFound() : Results.Ok(user);
 });
 
-app.MapPost("/users", async (IUserService userService, User user) =>
+app.MapPost("/users", async (IUserService userService, CreateUserDto dto) =>
 {
-    var created = await userService.CreateUserAsync(
-        new CreateUserDto { Name = user.Name, Email = user.Email }
-    );
+    // Validate DTO using DataAnnotations
+    var validationResults = new List<ValidationResult>();
+    bool isValid = Validator.TryValidateObject(dto, new ValidationContext(dto), validationResults, true);
+    if (!isValid)
+    {
+        var errors = validationResults
+            .GroupBy(v => v.MemberNames.FirstOrDefault() ?? "")
+            .ToDictionary(g => g.Key, g => g.Select(v => v.ErrorMessage ?? "Invalid").ToArray());
+        return Results.ValidationProblem(errors);
+    }
+
+    var created = await userService.CreateUserAsync(dto);
     return Results.Created($"/users/{created.Id}", created);
 });
 
-app.MapPut("/users/{id:int}", async (IUserService userService, int id, User user) =>
+app.MapPut("/users/{id:int}", async (IUserService userService, int id, UpdateUserDto dto) =>
 {
-    UpdateUserDto updateUserDto = new UpdateUserDto
-    {
-        Id = id,
-        Name = user.Name,
-        Email = user.Email,
-        Password = user.Password
-    };
-    User? updated = await userService.UpdateUserAsync(updateUserDto);
+    dto.Id = id;
 
+    var validationResults = new List<ValidationResult>();
+    bool isValid = Validator.TryValidateObject(dto, new ValidationContext(dto), validationResults, true);
+    if (!isValid)
+    {
+        var errors = validationResults
+            .GroupBy(v => v.MemberNames.FirstOrDefault() ?? "")
+            .ToDictionary(g => g.Key, g => g.Select(v => v.ErrorMessage ?? "Invalid").ToArray());
+        return Results.ValidationProblem(errors);
+    }
+
+    User? updated = await userService.UpdateUserAsync(dto);
     return updated != null ? Results.NoContent() : Results.NotFound();
 });
 

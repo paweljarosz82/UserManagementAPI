@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using UserManagementAPI.DTOs;
 using UserManagementAPI.Models;
 using UserManagementAPI.Repositories;
@@ -15,6 +17,8 @@ namespace UserManagementAPI.Services
 
         public async Task<User> CreateUserAsync(CreateUserDto createUserDto)
         {
+            ValidateDto(createUserDto);
+
             var user = new User
             {
                 Name = createUserDto.Name,
@@ -28,6 +32,8 @@ namespace UserManagementAPI.Services
 
         public async Task<User?> UpdateUserAsync(UpdateUserDto updateUserDto)
         {
+            ValidateDto(updateUserDto);
+
             var user = await _userRepository.GetByIdAsync(updateUserDto.Id);
             if (user == null) return null;
 
@@ -55,6 +61,17 @@ namespace UserManagementAPI.Services
         public async Task<IEnumerable<User>> GetAllUsersAsync()
         {
             return await _userRepository.GetAllAsync();
+        }
+
+        private static void ValidateDto(object dto)
+        {
+            var results = new List<ValidationResult>();
+            bool isValid = Validator.TryValidateObject(dto, new ValidationContext(dto), results, true);
+            if (!isValid)
+            {
+                var messages = string.Join("; ", results.Select(r => r.ErrorMessage));
+                throw new ValidationException($"Invalid data: {messages}");
+            }
         }
     }
 }
