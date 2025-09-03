@@ -47,11 +47,11 @@ app.UseErrorHandling();
 
 app.UseHttpsRedirection();
 
-// Request/Response logging middleware - after exception handler, before endpoints
-app.UseRequestResponseLogging();
-
-// Token authentication middleware - validates bearer tokens
+// Token authentication middleware - validates bearer tokens (after error handling)
 app.UseTokenAuthentication();
+
+// Request/Response logging middleware - place logging last among custom middleware
+app.UseRequestResponseLogging();
 
 // Ensure authorization middleware is in the pipeline
 app.UseAuthorization();
