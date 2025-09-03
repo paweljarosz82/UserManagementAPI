@@ -1,8 +1,8 @@
-GET http://localhost:5000/users
+GET https://localhost:5001/users
 
 ###
 
-POST http://localhost:5000/users
+POST https://localhost:5001/users/
 Content-Type: application/json
 
 {
@@ -13,7 +13,7 @@ Content-Type: application/json
 
 ###
 
-PUT http://localhost:5000/users/1
+PUT https://localhost:5001/users/1
 Content-Type: application/json
 
 {
