@@ -39,53 +39,8 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-// Global exception handler for unhandled exceptions
-app.UseExceptionHandler(errorApp =>
-{
-    errorApp.Run(async context =>
-    {
-        var exceptionHandlerFeature = context.Features.Get<IExceptionHandlerFeature>();
-        var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("GlobalExceptionHandler");
-        var exception = exceptionHandlerFeature?.Error;
-
-        if (exception is ValidationException vex)
-        {
-            // Treat ValidationException as 400 Bad Request
-            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-            context.Response.ContentType = "application/problem+json";
-
-            var problem = new ProblemDetails
-            {
-                Title = "Validation error",
-                Status = StatusCodes.Status400BadRequest,
-                Detail = vex.Message,
-                Instance = context.Request.Path
-            };
-
-            await context.Response.WriteAsJsonAsync(problem);
-            return;
-        }
-
-        // Log and return 500 ProblemDetails for other exceptions
-        if (exception != null)
-        {
-            logger.LogError(exception, "Unhandled exception occurred while processing {Method} {Path}", context.Request.Method, context.Request.Path);
-        }
-
-        context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-        context.Response.ContentType = "application/problem+json";
-
-        var genericProblem = new ProblemDetails
-        {
-            Title = "An unexpected error occurred",
-            Status = StatusCodes.Status500InternalServerError,
-            Detail = app.Environment.IsDevelopment() ? exception?.ToString() : "Please contact support if the problem persists.",
-            Instance = context.Request.Path
-        };
-
-        await context.Response.WriteAsJsonAsync(genericProblem);
-    });
-});
+// Global error handling middleware that returns consistent JSON error shape
+app.UseErrorHandling();
 
 app.UseHttpsRedirection();
 
