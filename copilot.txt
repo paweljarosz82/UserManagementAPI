@@ -1,0 +1,5 @@
+1) username should be min four chars
+2) email should have proper format
+3) ensure only valid user data is processed
+4) Implement try-catch blocks to handle unhandled exceptions
+5) Optimize queries or logic to improve performance
